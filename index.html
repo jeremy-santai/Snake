@@ -344,18 +344,64 @@
                 ctx.fill();
             }
 
-            // Draw food
-            ctx.fillStyle = '#ff69b4';
-            ctx.shadowColor = 'rgba(255, 105, 180, 0.6)';
-            ctx.shadowBlur = 8;
-            ctx.beginPath();
-            ctx.arc(
+            drawApple(
                 food.x * gridSize + gridSize / 2,
-                food.y * gridSize + gridSize / 2,
-                gridSize / 2 - 2,
-                0,
-                Math.PI * 2
+                food.y * gridSize + gridSize / 2
             );
+        }
+
+        function drawApple(cx, cy) {
+            // Radius leaves a small gap so the apple never touches the grid lines
+            const r = gridSize / 2 - 3;
+
+            // Soft shadow under the apple gives it some depth on the grid
+            ctx.shadowColor = 'rgba(60, 0, 0, 0.3)';
+            ctx.shadowBlur = 4;
+            ctx.shadowOffsetY = 2;
+
+            // Two-lobed body with a dip at the top, like a real apple
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - r * 0.5);
+            ctx.bezierCurveTo(cx + r * 0.5, cy - r * 1.1, cx + r * 1.2, cy - r * 0.8, cx + r * 1.05, cy + r * 0.1);
+            ctx.bezierCurveTo(cx + r * 0.95, cy + r * 0.9, cx + r * 0.5, cy + r * 1.05, cx, cy + r * 0.75);
+            ctx.bezierCurveTo(cx - r * 0.5, cy + r * 1.05, cx - r * 0.95, cy + r * 0.9, cx - r * 1.05, cy + r * 0.1);
+            ctx.bezierCurveTo(cx - r * 1.2, cy - r * 0.8, cx - r * 0.5, cy - r * 1.1, cx, cy - r * 0.5);
+            ctx.closePath();
+
+            // Light from the top left makes the red shade darker toward the edge
+            const gradient = ctx.createRadialGradient(
+                cx - r * 0.35, cy - r * 0.3, r * 0.1,
+                cx, cy, r * 1.2
+            );
+            gradient.addColorStop(0, '#ff8a80');
+            gradient.addColorStop(0.45, '#e53935');
+            gradient.addColorStop(1, '#8e0000');
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            // Turn off the shadow so the stem, leaf and shine stay crisp
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+
+            // Stem
+            ctx.strokeStyle = '#5d4037';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - r * 0.5);
+            ctx.quadraticCurveTo(cx + 0.5, cy - r * 0.9, cx + 1.5, cy - r * 1.1);
+            ctx.stroke();
+
+            // Leaf
+            ctx.fillStyle = '#43a047';
+            ctx.beginPath();
+            ctx.ellipse(cx + 3.5, cy - r * 0.95, 3, 1.4, -0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Shine
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.beginPath();
+            ctx.ellipse(cx - r * 0.45, cy - r * 0.15, 1.6, 1, -0.6, 0, Math.PI * 2);
             ctx.fill();
         }
 
